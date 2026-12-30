@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1026">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:title" content="写给跨年夜的你">
+  <meta property="og:description" content="一碰就打开的信">
+  <title>写给跨年夜的你</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 背景：星空 / 飘雪画布 -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- 密码门（config.passcode 非空时才显示） -->
+  <div id="gate" class="gate" hidden>
+    <div class="gate-card">
+      <div class="gate-seal">✦</div>
+      <p class="gate-title">这封信，只给一个人</p>
+      <p id="gate-hint" class="gate-hint"></p>
+      <input id="gate-input" type="text" inputmode="numeric" autocomplete="off" placeholder="输入口令" aria-label="口令">
+      <button id="gate-btn" class="btn-primary" type="button">打开</button>
+      <p id="gate-error" class="gate-error" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- 主内容 -->
+  <main id="content" class="page">
+
+    <!-- 第一幕：开场 -->
+    <section class="hero" id="hero">
+      <div class="hero-inner">
+        <p class="overline" id="hero-overline"></p>
+        <h1 class="hero-title" id="hero-title"></h1>
+        <p class="hero-subtitle" id="hero-subtitle"></p>
+
+        <div class="day-counter" aria-live="polite">
+          <div class="day-number" id="day-number">0</div>
+          <div class="day-label">我们已经一起走过 <strong>天</strong></div>
+          <div class="day-sub" id="day-sub"></div>
+        </div>
+
+        <a class="scroll-cue" href="#letter">
+          <span id="scroll-hint"></span>
+          <span class="scroll-arrow" aria-hidden="true"></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 第二幕：信的正文 -->
+    <section class="section letter-section" id="letter">
+      <div class="section-head reveal">
+        <span class="section-index">01 / 写给你的信</span>
+        <h2>一个字都不想漏掉</h2>
+      </div>
+      <article class="paper reveal" id="paper">
+        <div class="paper-corner" aria-hidden="true"></div>
+        <p class="paper-salutation" id="letter-salutation"></p>
+        <p class="paper-lead" id="letter-lead"></p>
+        <div class="paper-body" id="letter-body"></div>
+        <div class="paper-sign">
+          <p id="letter-signature"></p>
+          <p id="letter-date" class="paper-date"></p>
+        </div>
+        <div class="wax-seal" aria-hidden="true"><span>✦</span></div>
+      </article>
+    </section>
+
+    <!-- 第三幕：照片回忆 -->
+    <section class="section photos-section" id="photos">
+      <div class="section-head reveal">
+        <span class="section-index">02 / 我们的片段</span>
+        <h2>有些日子，值得被留下来</h2>
+      </div>
+      <div class="photo-grid" id="photo-grid"></div>
+    </section>
+
+    <!-- 第四幕：读信录音 -->
+    <section class="section voice-section" id="voice">
+      <div class="section-head reveal">
+        <span class="section-index">03 / 声音</span>
+        <h2>有些话，想亲口念给你</h2>
+      </div>
+      <div class="voice-card reveal" id="voice-card">
+        <div class="voice-row">
+          <button id="voice-play" class="play-btn" type="button" aria-label="播放录音">
+            <span class="play-icon" id="voice-icon">▶</span>
+          </button>
+          <div class="voice-meta">
+            <p class="voice-title" id="voice-title"></p>
+            <p class="voice-note" id="voice-note"></p>
+            <div class="wave" id="wave" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="progress-row">
+          <span id="voice-current" class="time">0:00</span>
+          <div class="progress-track" id="voice-track">
+            <div class="progress-fill" id="voice-fill"></div>
+          </div>
+          <span id="voice-duration" class="time">0:00</span>
+        </div>
+        <p id="voice-status" class="voice-status"></p>
+        <audio id="voice-audio" preload="metadata"></audio>
+      </div>
+    </section>
+
+    <!-- 第五幕：尾声 -->
+    <section class="section finale-section" id="finale">
+      <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+      <div class="finale-inner reveal">
+        <span class="section-index">04 / 2027</span>
+        <p class="finale-year">2027</p>
+        <p class="finale-promise" id="finale-promise"></p>
+        <button id="finale-btn" class="btn-finale" type="button">
+          <span id="finale-btn-text"></span>
+        </button>
+        <div id="finale-seal" class="finale-seal" aria-live="polite"></div>
+        <p class="finale-foot">写给我最想一起跨年的人 · 2026.12.31</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 背景音乐开关（仅 config.bgm.src 非空时显示） -->
+  <button id="bgm-toggle" class="bgm-toggle" type="button" hidden aria-label="背景音乐开关">
+    <span id="bgm-icon">♪</span>
+  </button>
+  <audio id="bgm-audio" loop preload="none"></audio>
+
+  <!-- 照片放大查看 -->
+  <div id="lightbox" class="lightbox" hidden>
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭">×</button>
+    <img id="lightbox-img" src="" alt="">
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <!-- 轻提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
