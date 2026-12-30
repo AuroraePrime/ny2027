@@ -51,14 +51,40 @@ window.LETTER_CONFIG = {
     date: "2026.12.31",
   },
 
-  // ---------- 第三幕：照片回忆 ----------
-  // 3~8 张，src 留空 "" 时显示占位画框；填入 "assets/photo-1.webp" 即自动替换
-  // caption 建议写「时间 / 地点 / 当时那句傻话」，比单纯堆图更有杀伤力
+  // ---------- 第三幕：照片回忆（32 个瞬间） ----------
   photos: [
-    { src: "", caption: "【待填】第一张照片：什么时候、在哪里、那天说了什么" },
-    { src: "", caption: "【待填】第二张照片：什么时候、在哪里、那天说了什么" },
-    { src: "", caption: "【待填】第三张照片：什么时候、在哪里、那天说了什么" },
-    { src: "", caption: "【待填】第四张照片：什么时候、在哪里、那天说了什么" },
+    { src: "assets/photo-1.webp", caption: "第一次和你出去玩，很开心" },
+    { src: "assets/photo-3.webp", caption: "不知道是谁，躺在了我的身上" },
+    { src: "assets/photo-4.webp", caption: "和你在未了泉旁边坐着，很幸福" },
+    { src: "assets/photo-5.webp", caption: "你撞到我的头了" },
+    { src: "assets/photo-6.webp", caption: "我究竟是什么表情……" },
+    { src: "assets/photo-7.webp", caption: "第一次和你看电影" },
+    { src: "assets/photo-9.webp", caption: "和你坐火车好好玩，一点也不孤单" },
+    { src: "assets/photo-10.webp", caption: "海胆其实不怎么好吃" },
+    { src: "assets/photo-11.webp", caption: "你在看些什么呀" },
+    { src: "assets/photo-12.webp", caption: "下次去还可以看见呀" },
+    { src: "assets/photo-13.webp", caption: "去他妈的这个操蛋的世界" },
+    { src: "assets/photo-14.webp", caption: "就喜欢黏在你身上" },
+    { src: "assets/photo-15.webp", caption: "在这里下海，像探险一样" },
+    { src: "assets/photo-16.webp", caption: "想和你坐双人摩天轮" },
+    { src: "assets/photo-17.webp", caption: "这个好苦……" },
+    { src: "assets/photo-18.webp", caption: "运动会忙死了" },
+    { src: "assets/photo-19.webp", caption: "第一次送花，不知道选得怎么样" },
+    { src: "assets/photo-20.webp", caption: "这次吃毛肚，吃得真够了" },
+    { src: "assets/photo-21.webp", caption: "贴贴贴贴" },
+    { src: "assets/photo-23.webp", caption: "有人记得我爱喝怡泉" },
+    { src: "assets/photo-24.webp", caption: "和你去医院也好好玩（）" },
+    { src: "assets/photo-25.webp", caption: "和你上课也好好玩" },
+    { src: "assets/photo-26.webp", caption: "第一次出 cos 就被老师带飞了" },
+    { src: "assets/photo-27.webp", caption: "上课不许蹲坑" },
+    { src: "assets/photo-28.webp", caption: "为了这张雪里的雪吻，等了好久" },
+    { src: "assets/photo-29.webp", caption: "推了好久的轮椅，我都有点点怀念了" },
+    { src: "assets/photo-30.webp", caption: "推轮椅也要出去玩呀" },
+    { src: "assets/photo-31.webp", caption: "居然被监控拍下来了" },
+    { src: "assets/photo-32.webp", caption: "我差点哭死了" },
+    { src: "assets/photo-33.webp", caption: "一个人在学校真的好咕嘟" },
+    { src: "assets/photo-34.webp", caption: "老婆终于回来啦" },
+    { src: "assets/photo-36.webp", caption: "好失败的平安果蛋糕" },
   ],
 
   // ---------- 第四幕：读信录音 ----------
