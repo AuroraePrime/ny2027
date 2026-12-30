@@ -63,10 +63,9 @@ window.LETTER_CONFIG = {
 
   // ---------- 第四幕：读信录音 ----------
   voice: {
-    // 【待填】把录音放进 assets/voice.mp3 后，改成 "assets/voice.mp3"
-    src: "",
+    src: "assets/voice.mp3",
     title: "听我念给你听",
-    note: "【待填】60~90 秒的读信录音，比任何文字都更像我",
+    note: "这 16 分钟，是我在跨年前慢慢念给你听的话",
   },
 
   // ---------- 第五幕：尾声与彩蛋 ----------

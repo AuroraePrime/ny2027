@@ -218,6 +218,13 @@
     } else {
       audio.src = src;
       status.textContent = "点一下播放，慢慢听";
+      audio.addEventListener("waiting", function () {
+        status.textContent = "正在缓冲，稍等一下～";
+      });
+      audio.addEventListener("playing", function () {
+        setPlaying(true);
+        status.textContent = "慢慢听，我在里面";
+      });
       audio.addEventListener("loadedmetadata", function () {
         dur.textContent = fmtTime(audio.duration);
       });
