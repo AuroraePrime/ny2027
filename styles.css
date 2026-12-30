@@ -654,3 +654,25 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .reveal { opacity: 1; transform: none; transition: none; }
   .scroll-cue, .bgm-toggle.is-on, .wave.is-playing i { animation: none; }
 }
+
+/* ---------------- 触感反馈与烟花震动 ---------------- */
+@keyframes tapPulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+.is-tap { animation: tapPulse 0.22s ease-out; }
+
+@keyframes screenShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-3px, 2px, 0); }
+  30% { transform: translate3d(3px, -2px, 0); }
+  45% { transform: translate3d(-2px, -1px, 0); }
+  60% { transform: translate3d(2px, 2px, 0); }
+  78% { transform: translate3d(-1px, 1px, 0); }
+}
+.is-shaking { animation: screenShake 0.42s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-tap, .is-shaking { animation: none; }
+}
