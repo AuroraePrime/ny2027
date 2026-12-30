@@ -11,7 +11,7 @@ window.LETTER_CONFIG = {
   // 口令门：留空字符串 "" = 不启用；填了才会在开场弹出输入口令
   // 注意：前端口令只是仪式感，不是真正加密，请不要在这里放密码或隐私信息
   passcode: "",
-  passcodeHint: "输入我们之间那个日子（4位数字）",
+  passcodeHint: "我们之间那个日子，4 位数字",
 
   // ---------- 第一幕：开场 ----------
   hero: {
@@ -20,7 +20,7 @@ window.LETTER_CONFIG = {
     subtitle: "原来这一年里，我最幸运的事情之一，就是遇见了你，然后和你在一起。",
     // 在一起的第一天，格式 YYYY-MM-DD；留空则自动隐藏天数计数器
     startDate: "",
-    scrollHint: "往下翻，把这封信慢慢读完",
+    scrollHint: "往下划～别急",
   },
 
   // ---------- 第二幕：信的正文（与手写信一致） ----------
@@ -90,21 +90,21 @@ window.LETTER_CONFIG = {
   // ---------- 第四幕：读信录音 ----------
   voice: {
     src: "assets/voice.mp3",
-    title: "听我念给你听",
-    note: "这 16 分钟，是我在跨年前慢慢念给你听的话",
+    title: "听我念给你听呀",
+    note: "乱讲了十六分钟，别嫌我啰嗦呀",
   },
 
   // ---------- 第五幕：尾声与彩蛋 ----------
   finale: {
-    promise: "2027 年，继续一起吃饭、散步、旅行、拍好多好多照片，把每天没什么营养的小事都讲给你听。",
-    buttonText: "点一下，收下 2027",
+    promise: "以后想我、想翻翻我们的时候，就碰一下这张小卡片吧，我都在。",
+    buttonText: "点一下，放个烟花",
     sealText: "2027 · 一起",
   },
 
-  // ---------- 可选：背景音乐（默认关闭，避免喧宾夺主） ----------
-  // 如需开启，把 mp3 放进 assets/bgm.mp3 并把 src 改成 "assets/bgm.mp3"
+  // ---------- 背景音乐（默认关闭，右下角点 ♪ 开启） ----------
+  // 曲目：JonasBlakewood - Soft Background（Pixabay Content License，免费使用）
   bgm: {
-    src: "",
-    volume: 0.45,
+    src: "assets/bgm.mp3",
+    volume: 0.32,
   },
 };
