@@ -47,7 +47,7 @@
         gate.hidden = true;
         setTimeout(function () { input.blur(); }, 50);
       } else {
-        err.textContent = "再想想，是我们之间很重要的数字";
+        err.textContent = "不对哦，再想想～";
         input.select();
       }
     }
@@ -81,7 +81,7 @@
     var now = new Date();
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var days = Math.max(0, Math.floor((today - startDate) / 86400000) + 1);
-    setText("day-sub", "从 " + h.startDate + " 起，到此刻仍在一起");
+    setText("day-sub", "从 " + h.startDate + " 到现在，一直在一起");
 
     var el = $("day-number");
     if (reduceMotion) {
@@ -117,6 +117,27 @@
     });
   }
 
+  /* ---------- 触感与视觉反馈 ---------- */
+  function haptic(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (e) {}
+  }
+  function tapPulse(el) {
+    if (!el || reduceMotion) return;
+    el.classList.remove("is-tap");
+    void el.offsetWidth;
+    el.classList.add("is-tap");
+  }
+  function shakeScreen() {
+    if (reduceMotion) return;
+    var page = $("content");
+    if (!page) return;
+    page.classList.remove("is-shaking");
+    void page.offsetWidth;
+    page.classList.add("is-shaking");
+  }
+
   /* ---------- 第三幕：照片 ---------- */
   function initPhotos() {
     var grid = $("photo-grid");
@@ -140,11 +161,15 @@
         img.addEventListener("error", function () {
           frame.innerHTML = "";
           addPlaceholder(frame, i);
-          toast("有一张照片没找到：" + item.src);
+          toast("诶，这张没加载出来：" + item.src);
         });
         frame.appendChild(img);
         card.classList.add("is-clickable");
-        card.addEventListener("click", function () { openLightbox(item.src.trim(), item.caption || ""); });
+        card.addEventListener("click", function () {
+          haptic(14);
+          tapPulse(img);
+          openLightbox(item.src.trim(), item.caption || "");
+        });
       } else {
         addPlaceholder(frame, i);
       }
@@ -193,7 +218,7 @@
   function initVoice() {
     var v = cfg.voice || {};
     var src = (v.src || "").trim();
-    setText("voice-title", v.title || "听我念给你听");
+    setText("voice-title", v.title || "听我念给你听呀");
     setText("voice-note", v.note || "");
 
     var audio = $("voice-audio");
@@ -214,16 +239,16 @@
     }
 
     if (!src) {
-      status.textContent = "【待填】录音放入 assets/voice.mp3 后，把 config.js 里的 voice.src 填上即可";
+      status.textContent = "声音还没放进来呢";
     } else {
       audio.src = src;
-      status.textContent = "点一下播放，慢慢听";
+      status.textContent = "点一下，就能听见我";
       audio.addEventListener("waiting", function () {
-        status.textContent = "正在缓冲，稍等一下～";
+        status.textContent = "等我一下下…";
       });
       audio.addEventListener("playing", function () {
         setPlaying(true);
-        status.textContent = "慢慢听，我在里面";
+        status.textContent = "在放啦～";
       });
       audio.addEventListener("loadedmetadata", function () {
         dur.textContent = fmtTime(audio.duration);
@@ -234,11 +259,11 @@
       });
       audio.addEventListener("ended", function () {
         setPlaying(false);
-        status.textContent = "听完了，再点一次也可以";
+        status.textContent = "听完啦，想我再念一遍就再点";
       });
       audio.addEventListener("error", function () {
         setPlaying(false);
-        status.textContent = "录音没加载出来，检查 assets/voice.mp3 是否已上传";
+        status.textContent = "哎呀，声音没出来，刷新一下再试试";
       });
     }
 
@@ -249,17 +274,20 @@
     }
 
     playBtn.addEventListener("click", function () {
+      haptic(18);
+      tapPulse(playBtn);
       if (!src) {
-        toast("录音还在等我把文件放进去呢");
+        toast("还没有声音哦");
         return;
       }
       if (audio.paused) {
         // 必须由点击手势触发，手机浏览器才允许播放
+        stopBgmIfPlaying();
         var p = audio.play();
         if (p && typeof p.catch === "function") {
           p.then(function () { setPlaying(true); }).catch(function () {
             setPlaying(false);
-            toast("浏览器拦住了播放，再点一下试试");
+            toast("没放出来，再点我一下～");
           });
         } else {
           setPlaying(true);
@@ -272,13 +300,21 @@
 
     track.addEventListener("click", function (e) {
       if (!src || !isFinite(audio.duration) || !audio.duration) return;
+      haptic(8);
       var rect = track.getBoundingClientRect();
       var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       audio.currentTime = ratio * audio.duration;
     });
   }
 
-  /* ---------- 可选背景音乐 ---------- */
+  /* ---------- 背景音乐 ---------- */
+  var bgmRefs = null;
+  function stopBgmIfPlaying() {
+    if (!bgmRefs || bgmRefs.audio.paused) return;
+    bgmRefs.audio.pause();
+    bgmRefs.btn.classList.remove("is-on");
+    bgmRefs.icon.textContent = "♪";
+  }
   function initBgm() {
     var b = cfg.bgm || {};
     var src = (b.src || "").trim();
@@ -289,14 +325,17 @@
     var icon = $("bgm-icon");
     btn.hidden = false;
     audio.src = src;
-    audio.volume = typeof b.volume === "number" ? b.volume : 0.45;
+    audio.volume = typeof b.volume === "number" ? b.volume : 0.32;
+    bgmRefs = { btn: btn, audio: audio, icon: icon };
 
     btn.addEventListener("click", function () {
+      haptic(12);
+      tapPulse(btn);
       if (audio.paused) {
         audio.play().then(function () {
           btn.classList.add("is-on");
           icon.textContent = "♫";
-        }).catch(function () { toast("点一下才能开启背景音乐"); });
+        }).catch(function () { toast("点一下才有声音哦"); });
       } else {
         audio.pause();
         btn.classList.remove("is-on");
@@ -309,11 +348,14 @@
   function initFinale() {
     var f = cfg.finale || {};
     setText("finale-promise", f.promise);
-    setText("finale-btn-text", f.buttonText || "点一下，收下 2027");
+    setText("finale-btn-text", f.buttonText || "点一下，放个烟花");
     var seal = $("finale-seal");
     seal.textContent = f.sealText || "2027 · 一起";
+    var btn = $("finale-btn");
 
-    $("finale-btn").addEventListener("click", function () {
+    btn.addEventListener("click", function () {
+      haptic([22, 35, 28, 50, 40, 70, 60]);
+      tapPulse(btn);
       seal.classList.remove("show");
       void seal.offsetWidth;
       seal.classList.add("show");
@@ -397,7 +439,39 @@
     }
   }
 
-  /* ---------- 烟花 ---------- */
+  /* ---------- 烟花与爆炸音效 ---------- */
+  var fxCtx = null;
+  function playBoom() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!fxCtx) fxCtx = new Ctx();
+      if (fxCtx.state === "suspended") fxCtx.resume();
+      var now = fxCtx.currentTime;
+      var len = Math.floor(fxCtx.sampleRate * 0.42);
+      var buf = fxCtx.createBuffer(1, len, fxCtx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+      }
+      var src = fxCtx.createBufferSource();
+      src.buffer = buf;
+      var filter = fxCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1000, now);
+      filter.frequency.exponentialRampToValueAtTime(120, now + 0.38);
+      var g = fxCtx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.2, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(fxCtx.destination);
+      src.start(now);
+      src.stop(now + 0.44);
+    } catch (e) {}
+  }
+
   var fwActive = false;
   function launchFireworks() {
     if (reduceMotion || fwActive) return;
@@ -411,26 +485,32 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     var particles = [];
+    var flashes = [];
     var colors = ["#f3dcb3", "#e4bd7c", "#f0a3a3", "#ffffff", "#d9a45b"];
     var bursts = 0;
     fwActive = true;
 
     function burst() {
-      var cx = w * (0.18 + Math.random() * 0.64);
-      var cy = h * (0.18 + Math.random() * 0.42);
-      var count = 46;
+      haptic([18, 42, 28]);
+      shakeScreen();
+      playBoom();
+      var cx = w * (0.16 + Math.random() * 0.68);
+      var cy = h * (0.16 + Math.random() * 0.42);
+      flashes.push({ x: cx, y: cy, life: 1 });
+      var count = 68;
       var color = colors[Math.floor(Math.random() * colors.length)];
       for (var i = 0; i < count; i++) {
-        var angle = (Math.PI * 2 * i) / count + Math.random() * 0.15;
-        var speed = Math.random() * 2.6 + 1.2;
+        var angle = (Math.PI * 2 * i) / count + Math.random() * 0.12;
+        var speed = Math.random() * 3.4 + 1.2;
         particles.push({
           x: cx, y: cy,
+          px: cx, py: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           life: 1,
-          decay: Math.random() * 0.014 + 0.012,
+          decay: Math.random() * 0.012 + 0.010,
           color: color,
-          r: Math.random() * 1.6 + 1
+          r: Math.random() * 1.8 + 1
         });
       }
     }
@@ -438,29 +518,47 @@
     burst();
     var burstTimer = setInterval(function () {
       bursts++;
-      if (bursts < 5) burst();
+      if (bursts < 7) burst();
       else clearInterval(burstTimer);
-    }, 420);
+    }, 350);
 
     var start = performance.now();
     function frame() {
       ctx.clearRect(0, 0, w, h);
+      for (var f = flashes.length - 1; f >= 0; f--) {
+        var fl = flashes[f];
+        fl.life -= 0.08;
+        if (fl.life <= 0) { flashes.splice(f, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(fl.x, fl.y, 26 + (1 - fl.life) * 40, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 248, 225, " + (fl.life * 0.35).toFixed(3) + ")";
+        ctx.fill();
+      }
       for (var i = particles.length - 1; i >= 0; i--) {
         var p = particles[i];
+        p.px = p.x;
+        p.py = p.y;
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.035;
-        p.vx *= 0.985;
+        p.vy += 0.036;
+        p.vx *= 0.984;
         p.life -= p.decay;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.r;
+        ctx.globalAlpha = Math.max(0, p.life) * 0.85;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 0.7, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff9ec";
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      if (particles.length > 0 || performance.now() - start < 2600) {
+      if (particles.length > 0 || flashes.length > 0 || performance.now() - start < 3000) {
         requestAnimationFrame(frame);
       } else {
         ctx.clearRect(0, 0, w, h);
