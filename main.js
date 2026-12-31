@@ -248,6 +248,7 @@
       });
       audio.addEventListener("playing", function () {
         setPlaying(true);
+        setBgmDucking(true);
         status.textContent = "在放啦～";
       });
       audio.addEventListener("loadedmetadata", function () {
@@ -257,12 +258,18 @@
         cur.textContent = fmtTime(audio.currentTime);
         if (audio.duration) fill.style.width = (audio.currentTime / audio.duration * 100) + "%";
       });
+      audio.addEventListener("pause", function () {
+        setPlaying(false);
+        setBgmDucking(false);
+      });
       audio.addEventListener("ended", function () {
         setPlaying(false);
+        setBgmDucking(false);
         status.textContent = "听完啦，想我再念一遍就再点";
       });
       audio.addEventListener("error", function () {
         setPlaying(false);
+        setBgmDucking(false);
         status.textContent = "哎呀，声音没出来，刷新一下再试试";
       });
     }
@@ -282,11 +289,11 @@
       }
       if (audio.paused) {
         // 必须由点击手势触发，手机浏览器才允许播放
-        stopBgmIfPlaying();
         var p = audio.play();
         if (p && typeof p.catch === "function") {
           p.then(function () { setPlaying(true); }).catch(function () {
             setPlaying(false);
+            setBgmDucking(false);
             toast("没放出来，再点我一下～");
           });
         } else {
@@ -307,14 +314,32 @@
     });
   }
 
-  /* ---------- 背景音乐 ---------- */
+  /* ---------- 背景音乐（自动起播 + 读信时压低音量） ---------- */
   var bgmRefs = null;
-  function stopBgmIfPlaying() {
-    if (!bgmRefs || bgmRefs.audio.paused) return;
-    bgmRefs.audio.pause();
-    bgmRefs.btn.classList.remove("is-on");
-    bgmRefs.icon.textContent = "♪";
+  var bgmDucked = false;
+  var bgmDuckTimer = null;
+
+  function setBgmDucking(on) {
+    if (!bgmRefs || bgmDucked === on) return;
+    bgmDucked = on;
+    var audio = bgmRefs.audio;
+    var target = bgmRefs.baseVolume * (on ? bgmRefs.duckRatio : 1);
+    if (bgmDuckTimer) clearInterval(bgmDuckTimer);
+    var step = (target - audio.volume) / 10;
+    var n = 0;
+    bgmDuckTimer = setInterval(function () {
+      n++;
+      audio.volume = n >= 10 ? target : Math.max(0, Math.min(1, audio.volume + step));
+      if (n >= 10) { clearInterval(bgmDuckTimer); bgmDuckTimer = null; }
+    }, 30);
   }
+
+  function syncBgmButton(on) {
+    if (!bgmRefs) return;
+    bgmRefs.btn.classList.toggle("is-on", on);
+    bgmRefs.icon.textContent = on ? "♫" : "♪";
+  }
+
   function initBgm() {
     var b = cfg.bgm || {};
     var src = (b.src || "").trim();
@@ -325,21 +350,60 @@
     var icon = $("bgm-icon");
     btn.hidden = false;
     audio.src = src;
-    audio.volume = typeof b.volume === "number" ? b.volume : 0.32;
-    bgmRefs = { btn: btn, audio: audio, icon: icon };
+    audio.preload = "auto";
+    var baseVolume = typeof b.volume === "number" ? b.volume : 0.32;
+    audio.volume = baseVolume;
+    bgmRefs = {
+      btn: btn, audio: audio, icon: icon,
+      baseVolume: baseVolume,
+      duckRatio: typeof b.duckRatio === "number" ? b.duckRatio : 0.18,
+      userMuted: false
+    };
+
+    function tryAutoPlay() {
+      if (bgmRefs.userMuted || !audio.paused) return;
+      var p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(function () { syncBgmButton(true); removeUnlock(); })
+         .catch(function () {});
+      } else {
+        syncBgmButton(true);
+        removeUnlock();
+      }
+    }
+
+    var unlockEvents = ["touchstart", "pointerdown", "click", "keydown"];
+    function onFirstGesture(e) {
+      if (e && e.target && e.target.closest && e.target.closest("#bgm-toggle")) return;
+      tryAutoPlay();
+    }
+    function removeUnlock() {
+      unlockEvents.forEach(function (ev) {
+        document.removeEventListener(ev, onFirstGesture, true);
+      });
+    }
+    if (b.autoPlay !== false) {
+      tryAutoPlay();
+      // 手机浏览器通常拦掉无手势的自动播放，首次触碰页面时自动起播
+      unlockEvents.forEach(function (ev) {
+        document.addEventListener(ev, onFirstGesture, true);
+      });
+    }
 
     btn.addEventListener("click", function () {
       haptic(12);
       tapPulse(btn);
       if (audio.paused) {
+        bgmRefs.userMuted = false;
         audio.play().then(function () {
-          btn.classList.add("is-on");
-          icon.textContent = "♫";
+          syncBgmButton(true);
+          removeUnlock();
         }).catch(function () { toast("点一下才有声音哦"); });
       } else {
+        bgmRefs.userMuted = true;
         audio.pause();
-        btn.classList.remove("is-on");
-        icon.textContent = "♪";
+        syncBgmButton(false);
+        removeUnlock();
       }
     });
   }
