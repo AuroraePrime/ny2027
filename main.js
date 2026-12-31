@@ -175,7 +175,7 @@
       }
 
       var caption = document.createElement("figcaption");
-      caption.className = "photo-caption";
+      caption.className = "photo-caption" + ((item.caption || "").length <= 6 ? " is-short" : "");
       caption.textContent = item.caption || "";
 
       card.appendChild(frame);
