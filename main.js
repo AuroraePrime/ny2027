@@ -486,41 +486,72 @@
 
     var particles = [];
     var flashes = [];
-    var colors = ["#f3dcb3", "#e4bd7c", "#f0a3a3", "#ffffff", "#d9a45b"];
+    var colors = ["#f3dcb3", "#e4bd7c", "#f0a3a3", "#ffffff", "#d9a45b", "#f7c98b"];
+    var total = 6 + Math.floor(Math.random() * 4);
     var bursts = 0;
+    var burstTimer = null;
     fwActive = true;
 
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
     function burst() {
-      haptic([18, 42, 28]);
-      shakeScreen();
+      // 每发规模、形状、位置都不同，避免整齐排布
+      var scale = rand(0.55, 1.35);
+      var cx = w * rand(0.08, 0.92);
+      var cy = h * rand(0.10, 0.62);
+      var count = Math.round(rand(28, 88) * scale);
+      var base = pick(colors);
+      var accent = pick(colors);
+      var ringStyle = Math.random() < 0.45;
+
+      haptic(scale > 1 ? [18, 42, 28] : [10, 26, 16]);
+      if (scale > 0.9) shakeScreen();
       playBoom();
-      var cx = w * (0.16 + Math.random() * 0.68);
-      var cy = h * (0.16 + Math.random() * 0.42);
-      flashes.push({ x: cx, y: cy, life: 1 });
-      var count = 68;
-      var color = colors[Math.floor(Math.random() * colors.length)];
+      flashes.push({ x: cx, y: cy, life: 1, size: 18 + 26 * scale });
+
       for (var i = 0; i < count; i++) {
-        var angle = (Math.PI * 2 * i) / count + Math.random() * 0.12;
-        var speed = Math.random() * 3.4 + 1.2;
+        var angle = ringStyle
+          ? (Math.PI * 2 * i) / count + rand(-0.35, 0.35)
+          : rand(0, Math.PI * 2);
+        var speed = (ringStyle ? rand(1.4, 3.6) : Math.pow(Math.random(), 0.65) * 4.6 + 0.5) * scale;
         particles.push({
           x: cx, y: cy,
           px: cx, py: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           life: 1,
-          decay: Math.random() * 0.012 + 0.010,
-          color: color,
-          r: Math.random() * 1.8 + 1
+          decay: rand(0.008, 0.022),
+          color: Math.random() < 0.24 ? accent : base,
+          r: rand(0.8, 2.2) * (0.8 + scale * 0.2)
+        });
+      }
+      // 少量慢飘余烬，落下时更零散
+      var embers = Math.round(rand(4, 11));
+      for (var j = 0; j < embers; j++) {
+        particles.push({
+          x: cx + rand(-8, 8), y: cy + rand(-8, 8),
+          px: cx, py: cy,
+          vx: rand(-0.9, 0.9),
+          vy: rand(-1.6, 0.4),
+          life: 1,
+          decay: rand(0.004, 0.009),
+          color: base,
+          r: rand(0.7, 1.4)
         });
       }
     }
 
-    burst();
-    var burstTimer = setInterval(function () {
-      bursts++;
-      if (bursts < 7) burst();
-      else clearInterval(burstTimer);
-    }, 350);
+    function scheduleNext() {
+      // 间隔不固定，有快有慢，最后偶尔留一段停顿
+      var gap = bursts === 0 ? rand(0, 120) : rand(190, 680);
+      burstTimer = setTimeout(function () {
+        burst();
+        bursts++;
+        if (bursts < total) scheduleNext();
+      }, gap);
+    }
+    scheduleNext();
 
     var start = performance.now();
     function frame() {
@@ -530,7 +561,7 @@
         fl.life -= 0.08;
         if (fl.life <= 0) { flashes.splice(f, 1); continue; }
         ctx.beginPath();
-        ctx.arc(fl.x, fl.y, 26 + (1 - fl.life) * 40, 0, Math.PI * 2);
+        ctx.arc(fl.x, fl.y, fl.size + (1 - fl.life) * fl.size * 1.4, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(255, 248, 225, " + (fl.life * 0.35).toFixed(3) + ")";
         ctx.fill();
       }
@@ -558,11 +589,11 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      if (particles.length > 0 || flashes.length > 0 || performance.now() - start < 3000) {
+      if (particles.length > 0 || flashes.length > 0 || burstTimer || performance.now() - start < 3200) {
         requestAnimationFrame(frame);
       } else {
         ctx.clearRect(0, 0, w, h);
-        clearInterval(burstTimer);
+        clearTimeout(burstTimer);
         fwActive = false;
       }
     }
