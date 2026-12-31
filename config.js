@@ -102,7 +102,7 @@ window.LETTER_CONFIG = {
   },
 
   // ---------- 背景音乐（默认关闭，右下角点 ♪ 开启） ----------
-  // 曲目：JonasBlakewood - Soft Background（Pixabay Content License，免费使用）
+  // 曲目：Eugenio Mininni - Possible Dreams（Mixkit Stock Music Free License，免费使用）
   bgm: {
     src: "assets/bgm.mp3",
     volume: 0.32,
