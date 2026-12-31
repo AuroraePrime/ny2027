@@ -3,18 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1026">
+  <meta name="theme-color" content="#090c1e">
   <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta property="og:title" content="这封信，留给跨年夜的你">
   <meta property="og:description" content="一碰就打开的信">
   <title>这封信，留给跨年夜的你</title>
-  <link rel="stylesheet" href="styles.css?v=12">
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <!-- 阅读进度 -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-  <!-- 背景：星空 / 飘雪画布 -->
+  <span class="progress-glow" id="progress-glow" aria-hidden="true"></span>
+  <!-- 背景：星空 / 飘雪 / 流星画布 -->
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <!-- 指针 / 体感柔光 -->
+  <div id="halo-layer" class="halo-layer" aria-hidden="true"></div>
+  <div id="tilt-sheen" class="tilt-sheen" aria-hidden="true"></div>
+  <!-- 触摸星尘 -->
+  <canvas id="spark-canvas" aria-hidden="true"></canvas>
 
   <!-- 密码门（config.passcode 非空时才显示） -->
   <div id="gate" class="gate" hidden>
@@ -43,6 +53,19 @@
           <div class="day-label">在一起的第 <strong>天</strong></div>
           <div class="day-sub" id="day-sub"></div>
         </div>
+
+        <div class="countdown" id="countdown" aria-live="off">
+          <p class="countdown-label" id="countdown-label">离 2027 还有</p>
+          <div class="countdown-digits" id="countdown-digits">
+            <span class="cd-item"><b id="cd-h">00</b><small>时</small></span>
+            <i class="cd-sep">:</i>
+            <span class="cd-item"><b id="cd-m">00</b><small>分</small></span>
+            <i class="cd-sep">:</i>
+            <span class="cd-item"><b id="cd-s">00</b><small>秒</small></span>
+          </div>
+        </div>
+
+        <p class="arrival-note" id="arrival-note"></p>
 
         <a class="scroll-cue" href="#letter">
           <span id="scroll-hint"></span>
@@ -115,16 +138,27 @@
         <span class="section-index">04 / 2027</span>
         <p class="finale-year">2027</p>
         <p class="finale-promise" id="finale-promise"></p>
-        <button id="finale-btn" class="btn-finale" type="button">
-          <span id="finale-btn-text"></span>
-        </button>
-        <div id="finale-seal" class="finale-seal" aria-live="polite"></div>
+        <div class="finale-action">
+          <button id="finale-btn" class="btn-finale" type="button">
+            <span id="finale-btn-text"></span>
+          </button>
+          <div id="finale-seal" class="finale-seal" aria-live="polite">
+            <span id="seal-year" class="seal-year"></span>
+            <span class="seal-dot" aria-hidden="true">·</span>
+            <span id="seal-words" class="seal-words"></span>
+          </div>
+        </div>
         <p class="finale-foot">To 赵芷晗 · 2026.12.31</p>
       </div>
     </section>
 
   </main>
 
+  <!-- 体感开关（仅手机上支持陀螺仪时显示） -->
+  <button id="motion-toggle" class="motion-toggle" type="button" hidden aria-label="体感开关">
+    <span class="motion-glyph" id="motion-glyph">◎</span>
+    <span class="motion-label" id="motion-label">体感</span>
+  </button>
   <!-- 背景音乐开关（仅 config.bgm.src 非空时显示） -->
   <button id="bgm-toggle" class="bgm-toggle" type="button" hidden aria-label="背景音乐开关">
     <span id="bgm-icon">♪</span>
@@ -134,14 +168,17 @@
   <!-- 照片放大查看 -->
   <div id="lightbox" class="lightbox" hidden>
     <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭">×</button>
+    <button id="lightbox-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="上一张">‹</button>
     <img id="lightbox-img" src="" alt="">
+    <button id="lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="下一张">›</button>
     <p id="lightbox-caption"></p>
+    <p id="lightbox-count" class="lightbox-count"></p>
   </div>
 
   <!-- 轻提示 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=12"></script>
-  <script src="main.js?v=12"></script>
+  <script src="config.js?v=19"></script>
+  <script src="main.js?v=18"></script>
 </body>
 </html>

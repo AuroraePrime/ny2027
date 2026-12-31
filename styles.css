@@ -52,10 +52,12 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  transform: translate3d(var(--bg-x, 0px), var(--bg-y, 0px), 0) scale(1.08);
   background:
-    radial-gradient(ellipse 58% 42% at 14% 10%, rgba(228, 189, 124, 0.12), transparent 68%),
-    radial-gradient(ellipse 52% 44% at 86% 36%, rgba(201, 107, 107, 0.10), transparent 66%),
-    radial-gradient(ellipse 75% 50% at 50% 96%, rgba(228, 189, 124, 0.11), transparent 68%);
+    radial-gradient(ellipse 72% 30% at 50% 60%, rgba(201, 107, 107, 0.13), transparent 72%),
+    radial-gradient(ellipse 58% 42% at 14% 10%, rgba(228, 189, 124, 0.10), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 86% 38%, rgba(201, 107, 107, 0.10), transparent 66%),
+    radial-gradient(ellipse 80% 32% at 50% 94%, rgba(228, 189, 124, 0.08), transparent 70%);
 }
 body::after {
   content: "";
@@ -63,7 +65,7 @@ body::after {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 170px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 190px rgba(0, 0, 0, 0.62);
 }
 
 button { font-family: inherit; cursor: pointer; }
@@ -86,6 +88,49 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   box-shadow: 0 0 12px rgba(228, 189, 124, 0.5);
   will-change: transform;
 }
+.progress-glow {
+  position: fixed;
+  top: -3px;
+  left: 0;
+  z-index: 41;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--gold-soft);
+  box-shadow: 0 0 14px 4px rgba(243, 220, 179, 0.55);
+  transform: translateX(-20px);
+  transition: opacity 0.5s;
+}
+.progress-glow.is-on { opacity: 0.9; }
+
+.halo-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+  background:
+    radial-gradient(circle 300px at var(--hx, 50%) var(--hy, 42%), rgba(228, 189, 124, 0.10), transparent 72%),
+    radial-gradient(circle 460px at var(--hx, 50%) var(--hy, 42%), rgba(201, 107, 107, 0.05), transparent 76%);
+}
+.halo-layer.is-on { opacity: 1; }
+
+/* 手机体感：跟随倾斜的一层玻璃反光 */
+.tilt-sheen {
+  position: fixed;
+  inset: -8%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.1s ease-out;
+  background:
+    radial-gradient(ellipse 46% 34% at var(--sx, 50%) var(--sy, 46%), rgba(255, 245, 220, 0.075), transparent 72%),
+    linear-gradient(125deg, transparent 32%, rgba(243, 220, 179, 0.045) 50%, transparent 68%);
+}
+body.motion-on .tilt-sheen { opacity: 1; }
 
 #sky-canvas {
   position: fixed;
@@ -201,7 +246,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .hero-inner {
   max-width: 620px;
-  animation: fadeUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+  transform: perspective(900px)
+             translate3d(0, var(--hero-y, 0px), 0)
+             rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  opacity: var(--hero-op, 1);
 }
 .overline {
   font-size: 11px;
@@ -218,8 +267,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   line-height: 1.45;
   letter-spacing: 0.14em;
   margin: 0 0 18px;
-  text-shadow: 0 4px 30px rgba(228, 189, 124, 0.18);
-  animation: fadeUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+  background: linear-gradient(100deg,
+    #f4efe6 0%, #f4efe6 38%, #fff9ec 48%, var(--gold-soft) 52%, #f4efe6 62%, #f4efe6 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 4px 30px rgba(228, 189, 124, 0.14);
+  animation:
+    fadeUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both,
+    titleSheen 2.8s cubic-bezier(0.16, 1, 0.3, 1) 1.5s 1 both;
 }
 .hero-subtitle {
   font-family: var(--serif);
@@ -303,14 +360,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   height: 1px;
   margin: 20px auto 0;
   background: linear-gradient(90deg, transparent, rgba(228, 189, 124, 0.75), transparent);
-}
-.section-head::after {
-  content: "";
-  display: block;
-  width: 86px;
-  height: 1px;
-  margin: 20px auto 0;
-  background: linear-gradient(90deg, transparent, rgba(228, 189, 124, 0.75), transparent);
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
@@ -344,7 +393,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: clamp(22px, 5vw, 30px);
   font-weight: 400;
   margin: 0;
+  opacity: 0.42;
+  letter-spacing: 0.3em;
+  filter: blur(5px);
   text-shadow: 0 3px 22px rgba(228, 189, 124, 0.14);
+  transition:
+    opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+    letter-spacing 1.3s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1.1s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .section-head.is-visible h2 { opacity: 1; letter-spacing: 0.18em; filter: blur(0); }
 
@@ -481,15 +537,18 @@ body.motion-on .paper::after { opacity: 1; }
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(120, 95, 65, 0.06);
   transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
-.photo-card:nth-child(odd) { transform: rotate(-1.6deg); }
-.photo-card:nth-child(even) { transform: rotate(1.4deg); }
+.photo-card { --py: 0px; --rot: 0deg; }
+.photo-card:nth-child(odd) { --rot: -1.6deg; transform: rotate(var(--rot)); }
+.photo-card:nth-child(even) { --rot: 1.4deg; transform: rotate(var(--rot)); }
 .photo-card:nth-child(odd).reveal { transform: translate3d(0, 34px, 0) rotate(-3.4deg) scale(0.96); }
 .photo-card:nth-child(even).reveal { transform: translate3d(0, 34px, 0) rotate(3.2deg) scale(0.96); }
-.photo-card:nth-child(odd).reveal.is-visible { transform: rotate(-1.6deg); }
-.photo-card:nth-child(even).reveal.is-visible { transform: rotate(1.4deg); }
+.photo-card.reveal.is-visible {
+  transform: perspective(800px) translate3d(0, var(--py), 0) rotate(var(--rot))
+             rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+}
 .photo-card:hover,
 .photo-card.reveal.is-visible:hover {
-  transform: rotate(0deg) translate3d(0, -8px, 0) scale(1.015);
+  transform: perspective(800px) translate3d(0, calc(var(--py) - 8px), 0) rotate(0deg) scale(1.015);
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
 }
 .photo-card.is-clickable { cursor: zoom-in; }
@@ -531,8 +590,9 @@ body.motion-on .paper::after { opacity: 1; }
 .photo-caption {
   font-family: var(--serif);
   font-size: 13.5px;
-  line-height: 1.65;
-  letter-spacing: 0.04em;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0.08em;
   min-height: 46px;
   margin: 10px 2px 0;
   color: #5c5145;
@@ -544,7 +604,7 @@ body.motion-on .paper::after { opacity: 1; }
 }
 .photo-caption.is-short {
   font-size: 15px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.16em;
 }
 
 /* ---------------- 第四幕：录音 ---------------- */
@@ -701,8 +761,9 @@ body.motion-on .paper::after { opacity: 1; }
   color: var(--gold-soft);
   background: rgba(228, 189, 124, 0.08);
   font-size: 15px;
-  letter-spacing: 2px;
-  transition: background 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  transition: background 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s, opacity 0.35s;
 }
 .btn-finale:hover {
   background: rgba(228, 189, 124, 0.18);
@@ -989,4 +1050,239 @@ body.motion-on .paper::after { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .is-tap, .is-shaking { animation: none; }
+}
+
+/* =====================================================================
+ *  新增：倒计时 / 到场时刻 / 灯箱切图 / 触摸星尘 / 金句高亮
+ * ===================================================================== */
+
+#spark-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 35;
+  pointer-events: none;
+}
+
+/* ---- 跨年倒计时 ---- */
+.countdown {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 32px 16px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(228, 189, 124, 0.32);
+  border-bottom: 1px solid rgba(228, 189, 124, 0.32);
+  background: radial-gradient(ellipse 70% 100% at 50% 50%, rgba(228, 189, 124, 0.08), transparent 72%);
+  animation: fadeUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.46s both;
+}
+.countdown[hidden] { display: none; }
+.countdown-label {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  color: rgba(243, 220, 179, 0.85);
+  margin: 0 0 10px;
+}
+.countdown-digits {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--gold-soft);
+}
+.countdown-digits[hidden] { display: none; }
+.cd-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+}
+.cd-item b {
+  font-family: var(--display);
+  font-size: clamp(28px, 8vw, 40px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 22px rgba(228, 189, 124, 0.28);
+}
+.cd-item small {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: rgba(244, 239, 230, 0.5);
+  margin-top: 6px;
+}
+.cd-sep {
+  font-style: normal;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  color: rgba(228, 189, 124, 0.55);
+  transform: translateY(-10px);
+  animation: cdBlink 1s steps(1) infinite;
+}
+.arrival-note {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: rgba(244, 239, 230, 0.42);
+  margin: 22px 0 0;
+  animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both;
+}
+.arrival-note[hidden] { display: none; }
+
+/* ---- 信末金句高亮 ---- */
+body.js-enhanced .paper-body p:not(.is-read) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.paper-body p {
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.paper-body p.is-read { opacity: 1; transform: none; }
+.paper-body p.is-final-line {
+  position: relative;
+  margin-top: 30px;
+  color: #8b4d4d;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+.paper-body p.is-final-line::after {
+  content: "";
+  position: absolute;
+  left: 2em;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 107, 107, 0.55), rgba(228, 189, 124, 0.65), transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+}
+.paper-body p.is-final-line.is-read::after { transform: scaleX(1); }
+.paper-body p.is-final-line.is-glow {
+  animation: goldGlow 1.4s ease-out;
+}
+
+/* ---- 灯箱切图 ---- */
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 60px;
+  border: none;
+  background: transparent;
+  color: rgba(244, 239, 230, 0.65);
+  font-size: 40px;
+  line-height: 1;
+  transition: color 0.25s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lightbox-nav:hover { color: var(--gold-soft); }
+.lightbox-prev { left: max(8px, 3vw); }
+.lightbox-next { right: max(8px, 3vw); }
+.lightbox:active .lightbox-prev { transform: translateY(-50%) translateX(-3px); }
+.lightbox img.is-switching {
+  animation: lbSwitch 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lightbox-count {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: rgba(228, 189, 124, 0.6);
+  margin: 10px 0 0 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes heroSweep {
+  from { left: -60%; opacity: 0; }
+  20% { opacity: 1; }
+  to { left: 130%; opacity: 0; }
+}
+@keyframes cdBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+@keyframes goldGlow {
+  0% { text-shadow: 0 0 0 rgba(228, 189, 124, 0); }
+  35% { text-shadow: 0 0 22px rgba(228, 189, 124, 0.7); }
+  100% { text-shadow: 0 0 0 rgba(228, 189, 124, 0); }
+}
+@keyframes lbSwitch {
+  from { opacity: 0.25; transform: scale(0.98) translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- 信纸入场轻微 3D 回正 / 2027 呼吸 / 按钮涟漪 ---- */
+.paper.reveal {
+  transform: perspective(900px) translate3d(0, 38px, -18px) rotateX(4deg) scale(0.985);
+}
+.paper.reveal.is-visible { transform: none; }
+.finale-year { animation: yearBreathe 6.5s ease-in-out infinite; }
+.btn-ripple {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 248, 225, 0.5), rgba(228, 189, 124, 0.14) 58%, transparent 72%);
+  transform: scale(0);
+  animation: btnRipple 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes yearBreathe {
+  0%, 100% { opacity: 0.92; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.012); }
+}
+@keyframes btnRipple {
+  to { transform: scale(16); opacity: 0; }
+}
+@keyframes titleSheen {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+@keyframes voiceGlow {
+  0%, 100% {
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 250, 240, 0.12), 0 0 0 rgba(228, 189, 124, 0);
+  }
+  50% {
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 250, 240, 0.12), 0 0 46px rgba(228, 189, 124, 0.18);
+  }
+}
+@keyframes lbHalo {
+  from { opacity: 0.5; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+
+@media (max-width: 600px) {
+  .countdown { padding: 15px 22px 13px; }
+  .lightbox-nav { width: 36px; font-size: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, .cd-sep, .paper-body p.is-final-line.is-glow,
+  .lightbox img.is-switching, .finale-year, .btn-ripple { animation: none; }
+  .paper-body p { opacity: 1; transform: none; transition: none; }
+  .paper-body p.is-final-line::after { transform: scaleX(1); transition: none; }
+  .section-head::after { transform: scaleX(1); transition: none; }
+  .paper.reveal { transform: none; }
+  .btn-ripple { display: none; }
+  .lightbox::before, .voice-card.is-playing { animation: none; }
+  .section-head h2 { opacity: 1; letter-spacing: 0.18em; filter: none; transition: none; }
+  .photo-frame::after { display: none; }
+  .halo-layer, .progress-glow, .tilt-sheen, .motion-toggle { display: none; }
+  .paper::after { display: none; }
+  .motion-glyph { animation: none !important; }
+}
+
+/* =====================================================================
+ *  手机专属：体感视差 / 摇一摇 / 屏幕常亮 / 刘海安全区
+ * ===================================================================== */
+@media (max-width: 600px) {
+  .hero { padding-top: calc(80px + env(safe-area-inset-top, 0px)); }
+  .scroll-progress, .progress-glow { top: env(safe-area-inset-top, 0px); }
+  .motion-toggle { left: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .bgm-toggle { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .toast { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
 }
