@@ -146,7 +146,7 @@
     photos.forEach(function (item, i) {
       var card = document.createElement("figure");
       card.className = "photo-card reveal";
-      card.style.transitionDelay = (i % 2) * 0.12 + "s";
+      card.style.transitionDelay = (i % 4) * 0.075 + "s";
       card.style.margin = "0";
 
       var frame = document.createElement("div");
@@ -664,6 +664,24 @@
     requestAnimationFrame(frame);
   }
 
+  /* ---------- 滚动进度 ---------- */
+  function initScrollProgress() {
+    var bar = $("scroll-progress");
+    if (!bar) return;
+    var ticking = false;
+    function update() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+      bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
   /* ---------- 滚动渐入 ---------- */
   function initReveal() {
     var items = document.querySelectorAll(".reveal");
@@ -678,7 +696,7 @@
           io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
     items.forEach(function (el) { io.observe(el); });
   }
 
@@ -692,6 +710,7 @@
     initBgm();
     initFinale();
     initSky();
+    initScrollProgress();
     initReveal();
 
     $("lightbox-close").addEventListener("click", closeLightbox);
