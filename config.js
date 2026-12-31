@@ -106,5 +106,7 @@ window.LETTER_CONFIG = {
   bgm: {
     src: "assets/bgm.mp3",
     volume: 0.32,
+    autoPlay: true,
+    duckRatio: 0.18, // 播读信录音时把背景音压到 18%，不中断
   },
 };
